@@ -1,0 +1,755 @@
+{
+  "name": "Airtable Mederic emprunt ordinateur",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "8bbcbc78-58ed-41ee-ac33-9e0efa49a99b",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -736,
+        80
+      ],
+      "id": "58113970-ccab-4b2b-b1e6-49b3a5ca8883",
+      "name": "Webhook",
+      "webhookId": "8bbcbc78-58ed-41ee-ac33-9e0efa49a99b"
+    },
+    {
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "value": "appIwdXeYj6lIknvv",
+          "mode": "list",
+          "cachedResultName": "Emprunt ordinateur",
+          "cachedResultUrl": "https://airtable.com/appIwdXeYj6lIknvv"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblw0olEm9CdhW8My",
+          "mode": "list",
+          "cachedResultName": "Réservation",
+          "cachedResultUrl": "https://airtable.com/appIwdXeYj6lIknvv/tblw0olEm9CdhW8My"
+        },
+        "id": "={{ $json.body.recordId }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -512,
+        80
+      ],
+      "id": "d7c6381c-5810-4a50-aaeb-784995c776db",
+      "name": "Get a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "nOqAaxQEl2EfUmj7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appIwdXeYj6lIknvv",
+          "mode": "list",
+          "cachedResultName": "Emprunt ordinateur",
+          "cachedResultUrl": "https://airtable.com/appIwdXeYj6lIknvv"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblw0olEm9CdhW8My",
+          "mode": "list",
+          "cachedResultName": "Réservation",
+          "cachedResultUrl": "https://airtable.com/appIwdXeYj6lIknvv/tblw0olEm9CdhW8My"
+        },
+        "filterByFormula": "={{\n\"AND(\"\n+ \"{Heure début} >= '\" + $json[\"Heure début\"] + \"',\"\n+ \"{Heure de fin} <= '\" + $json[\"Heure de fin\"] + \"',\" \n+ \"RECORD_ID() != '\" + $json[\"id\"]+ \"'\"\n+ \")\"\n}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -288,
+        80
+      ],
+      "id": "384c4826-b91d-4c20-bc3d-bac3ea099ab8",
+      "name": "Search records - same schedules",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "nOqAaxQEl2EfUmj7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appIwdXeYj6lIknvv",
+          "mode": "list",
+          "cachedResultName": "Emprunt ordinateur",
+          "cachedResultUrl": "https://airtable.com/appIwdXeYj6lIknvv"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblw0olEm9CdhW8My",
+          "mode": "list",
+          "cachedResultName": "Réservation",
+          "cachedResultUrl": "https://airtable.com/appIwdXeYj6lIknvv/tblw0olEm9CdhW8My"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Autorisation": true,
+            "id": "={{ $('Get a record').item.json.id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "NOM du demandeur",
+              "displayName": "NOM du demandeur",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Nature de la demande",
+              "displayName": "Nature de la demande",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "options": [
+                {
+                  "name": "Ordinateur portable + chargeur",
+                  "value": "Ordinateur portable + chargeur"
+                },
+                {
+                  "name": "Sono + Micro",
+                  "value": "Sono + Micro"
+                },
+                {
+                  "name": "Webcam HD",
+                  "value": "Webcam HD"
+                },
+                {
+                  "name": "Tv sur pied",
+                  "value": "Tv sur pied"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Heure début",
+              "displayName": "Heure début",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Heure de fin",
+              "displayName": "Heure de fin",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Numéro de salle",
+              "displayName": "Numéro de salle",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Autorisation",
+              "displayName": "Autorisation",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Date de création",
+              "displayName": "Date de création",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Nombre d'ordinateur et chargeur",
+              "displayName": "Nombre d'ordinateur et chargeur",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Nombre Sono + Micro",
+              "displayName": "Nombre Sono + Micro",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Nombre de webcam HD",
+              "displayName": "Nombre de webcam HD",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Nombre de TV sur pied",
+              "displayName": "Nombre de TV sur pied",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "ED",
+              "displayName": "ED",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Référent à informer",
+              "displayName": "Référent à informer",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Remarque",
+              "displayName": "Remarque",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Refus",
+              "displayName": "Refus",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        464,
+        -64
+      ],
+      "id": "5b251a17-f03a-43f8-bdd6-ee56fa329a15",
+      "name": "Validation emprunt",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "nOqAaxQEl2EfUmj7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "aa2c47f9-272a-41c3-b882-5cdea298d7e2",
+              "leftValue": "={{ $json.est_disponible }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        160,
+        80
+      ],
+      "id": "ffbb8d7b-1d57-4728-85cf-22a012c3d75a",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "const conflits = $input.all();\n\n// Nombre d'ordis demandés dans la NOUVELLE réservation\n// On le récupère depuis le nœud \"Get a record\"\nconst nbDemandes = $('Get a record').first().json[\"Nombre d'ordinateur et chargeur\"] || 1;\n\n// Demandes déjà validées sur ce créneau\nconst conflitsValides = conflits.filter(item =>\n  item.json['Autorisation'] === true\n);\n\n// Ordis déjà occupés (on somme les quantités, pas les lignes)\nconst nbOrdisOccupes = conflitsValides.reduce((total, item) => {\n  return total + (item.json[\"Nombre d'ordinateur et chargeur\"] || 0);\n}, 0);\n\nconst STOCK_TOTAL = 17;\nconst nbDispo = STOCK_TOTAL - nbOrdisOccupes;\n\n// ✅ On compare ce qui reste VS ce qui est demandé\nconst est_disponible = nbDispo >= nbDemandes;\n\nreturn [{\n  json: {\n    nb_ordis_demandes: nbDemandes,\n    nb_ordis_occupes: nbOrdisOccupes,\n    nb_dispo: nbDispo,\n    stock_total: STOCK_TOTAL,\n    est_disponible: est_disponible\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -64,
+        80
+      ],
+      "id": "adf16f7f-061d-49fb-b9cf-495eebc9d7ea",
+      "name": "Search stockage disponible"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appIwdXeYj6lIknvv",
+          "mode": "list",
+          "cachedResultName": "Emprunt ordinateur",
+          "cachedResultUrl": "https://airtable.com/appIwdXeYj6lIknvv"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblw0olEm9CdhW8My",
+          "mode": "list",
+          "cachedResultName": "Réservation",
+          "cachedResultUrl": "https://airtable.com/appIwdXeYj6lIknvv/tblw0olEm9CdhW8My"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Get a record').item.json.id }}",
+            "Refus": true
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "NOM du demandeur",
+              "displayName": "NOM du demandeur",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Nature de la demande",
+              "displayName": "Nature de la demande",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "options": [
+                {
+                  "name": "Ordinateur portable + chargeur",
+                  "value": "Ordinateur portable + chargeur"
+                },
+                {
+                  "name": "Sono + Micro",
+                  "value": "Sono + Micro"
+                },
+                {
+                  "name": "Webcam HD",
+                  "value": "Webcam HD"
+                },
+                {
+                  "name": "Tv sur pied",
+                  "value": "Tv sur pied"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Heure début",
+              "displayName": "Heure début",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Heure de fin",
+              "displayName": "Heure de fin",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Numéro de salle",
+              "displayName": "Numéro de salle",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Autorisation",
+              "displayName": "Autorisation",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Date de création",
+              "displayName": "Date de création",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Nombre d'ordinateur et chargeur",
+              "displayName": "Nombre d'ordinateur et chargeur",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Nombre Sono + Micro",
+              "displayName": "Nombre Sono + Micro",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Nombre de webcam HD",
+              "displayName": "Nombre de webcam HD",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Nombre de TV sur pied",
+              "displayName": "Nombre de TV sur pied",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "ED",
+              "displayName": "ED",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Référent à informer",
+              "displayName": "Référent à informer",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Remarque",
+              "displayName": "Remarque",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Refus",
+              "displayName": "Refus",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        464,
+        176
+      ],
+      "id": "3b858df1-d74d-4c56-980c-c93be2c909ef",
+      "name": "Refus emprunt",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "nOqAaxQEl2EfUmj7",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.microsoft.com/v1.0/me/events",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOutlookOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"subject\": \"Emprunt ordinateur — {{ $('Get a record').first().json['NOM du demandeur'] }}\",\n  \"start\": {\n    \"dateTime\": \"{{ $('Get a record').first().json['Heure début'] }}\",\n    \"timeZone\": \"Europe/Paris\"\n  },\n  \"end\": {\n    \"dateTime\": \"{{ $('Get a record').first().json['Heure de fin'] }}\",\n    \"timeZone\": \"Europe/Paris\"\n  },\n  \"location\": {\n    \"displayName\": \"Salle {{ $('Get a record').first().json['Numéro de salle'] }}\"\n  },\n  \"body\": {\n    \"contentType\": \"text\",\n    \"content\": \"Emprunt de {{ $('Get a record').item.json['Nombre d\\'ordinateur et chargeur'] }} ordinateur(s) — Salle {{ $('Get a record').first().json['Numéro de salle'] }}\"\n  },\n  \"attendees\": [\n    {\n      \"emailAddress\": {\n        \"address\": \"{{ $('Get a record').first().json['Email'] }}\",\n        \"name\": \"{{ $('Get a record').first().json['NOM du demandeur'] }}\"\n      },\n      \"type\": \"required\"\n    },\n    {\n      \"emailAddress\": {\n        \"address\": \"y.kemel@cfamederic.com\",\n        \"name\": \"Admin\"\n      },\n      \"type\": \"required\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        720,
+        -64
+      ],
+      "id": "b1ac3daa-3f35-4247-90ba-dcf13c1b3967",
+      "name": "Creat an event - outlook",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "ky3sgmG8bnr0Y0mw",
+          "name": "Microsoft Outlook OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a record": {
+      "main": [
+        [
+          {
+            "node": "Search records - same schedules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records - same schedules": {
+      "main": [
+        [
+          {
+            "node": "Search stockage disponible",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validation emprunt": {
+      "main": [
+        [
+          {
+            "node": "Creat an event - outlook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Validation emprunt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refus emprunt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search stockage disponible": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5b7c2c73-62cf-4299-bf5a-16ae1a8fbb09",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7f686366d9c4410c2328486460924cfed2add83f5011fb6f633952ceacde5fda"
+  },
+  "id": "MRUflJ39erNpqVQr",
+  "tags": []
+}
